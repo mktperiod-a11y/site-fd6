@@ -1,12 +1,12 @@
 {
-  "date": "2026-11-24",
-  "week": "2026-11-W4",
-  "weekLabel": "11월 4주차",
+  "date": "2026-12-07",
+  "week": "2026-12-W2",
+  "weekLabel": "12월 2주차",
   "year": 2026,
-  "month": 11,
+  "month": 12,
   "scale": 1000,
-  "candidates": 18,
-  "scored": 17,
+  "candidates": 17,
+  "scored": 16,
   "pending": [
     "wedisk"
   ],
@@ -18,12 +18,12 @@
     {
       "id": "ondisk",
       "rank": 1,
-      "total": 96.9,
+      "total": 98.3,
       "stars": 5,
       "parts": {
         "search": null,
-        "usage": 42.9,
-        "reaction": 54
+        "usage": 42.7,
+        "reaction": 55.6
       },
       "change": 0,
       "prevRank": 1
@@ -31,12 +31,12 @@
     {
       "id": "filesun",
       "rank": 2,
-      "total": 92.9,
+      "total": 94.2,
       "stars": 4.9,
       "parts": {
         "search": null,
-        "usage": 40.2,
-        "reaction": 52.7
+        "usage": 39.8,
+        "reaction": 54.4
       },
       "change": 0,
       "prevRank": 2
@@ -44,197 +44,184 @@
     {
       "id": "filemong",
       "rank": 3,
-      "total": 87.1,
+      "total": 88.2,
       "stars": 4.8,
       "parts": {
         "search": null,
-        "usage": 32.1,
-        "reaction": 55
+        "usage": 31.3,
+        "reaction": 56.9
       },
       "change": 0,
       "prevRank": 3
     },
     {
-      "id": "tple",
+      "id": "filejo",
       "rank": 4,
-      "total": 78.7,
+      "total": 77.5,
       "stars": 4.7,
       "parts": {
         "search": null,
-        "usage": 21.5,
-        "reaction": 57.2
+        "usage": 34.3,
+        "reaction": 43.2
       },
-      "change": 0,
-      "prevRank": 4
+      "change": 1,
+      "prevRank": 5
     },
     {
       "id": "kdisk",
       "rank": 5,
-      "total": 77.8,
+      "total": 76.1,
       "stars": 4.7,
       "parts": {
         "search": null,
-        "usage": 21.5,
-        "reaction": 56.3
+        "usage": 18.2,
+        "reaction": 57.9
       },
-      "change": 0,
-      "prevRank": 5
+      "change": -1,
+      "prevRank": 4
     },
     {
-      "id": "filejo",
+      "id": "ssadafile",
       "rank": 6,
-      "total": 77.7,
+      "total": 76,
       "stars": 4.7,
       "parts": {
         "search": null,
-        "usage": 35,
-        "reaction": 42.7
+        "usage": 28.5,
+        "reaction": 47.5
       },
       "change": 0,
       "prevRank": 6
     },
     {
-      "id": "ssadafile",
+      "id": "yesfile",
       "rank": 7,
-      "total": 75.8,
-      "stars": 4.7,
+      "total": 68.3,
+      "stars": 4.6,
       "parts": {
         "search": null,
-        "usage": 29.6,
-        "reaction": 46.2
+        "usage": 37.2,
+        "reaction": 31.1
       },
       "change": 0,
       "prevRank": 7
     },
     {
-      "id": "yesfile",
+      "id": "filenori",
       "rank": 8,
-      "total": 69.7,
-      "stars": 4.6,
+      "total": 61.2,
+      "stars": 4.5,
       "parts": {
         "search": null,
-        "usage": 37.6,
-        "reaction": 32.1
+        "usage": 19.8,
+        "reaction": 41.4
       },
       "change": 0,
       "prevRank": 8
     },
     {
-      "id": "filenori",
+      "id": "filekuki",
       "rank": 9,
-      "total": 59.9,
+      "total": 60.5,
       "stars": 4.4,
       "parts": {
         "search": null,
-        "usage": 18.8,
-        "reaction": 41.1
+        "usage": 11.3,
+        "reaction": 49.2
       },
       "change": 0,
       "prevRank": 9
     },
     {
-      "id": "filekuki",
+      "id": "geniefile",
       "rank": 10,
-      "total": 59.5,
-      "stars": 4.4,
+      "total": 51,
+      "stars": 4.3,
       "parts": {
         "search": null,
-        "usage": 10.7,
-        "reaction": 48.8
+        "usage": 0,
+        "reaction": 51
       },
       "change": 0,
       "prevRank": 10
     },
     {
-      "id": "geniefile",
-      "rank": 11,
-      "total": 48.6,
-      "stars": 4.3,
-      "parts": {
-        "search": null,
-        "usage": 0,
-        "reaction": 48.6
-      },
-      "change": "new",
-      "prevRank": 14
-    },
-    {
       "id": "filebogo",
-      "rank": 12,
-      "total": 47.5,
+      "rank": 11,
+      "total": 46.5,
       "stars": 4.3,
       "parts": {
         "search": null,
-        "usage": 24.4,
-        "reaction": 23.1
-      },
-      "change": "new",
-      "prevRank": 12
-    },
-    {
-      "id": "filecity",
-      "rank": 13,
-      "total": 45.3,
-      "stars": 4.2,
-      "parts": {
-        "search": null,
-        "usage": 8.3,
-        "reaction": 37
+        "usage": 22.9,
+        "reaction": 23.6
       },
       "change": "new",
       "prevRank": 11
     },
     {
-      "id": "bigfile",
-      "rank": 14,
-      "total": 43,
+      "id": "filecity",
+      "rank": 12,
+      "total": 44.6,
       "stars": 4.2,
       "parts": {
         "search": null,
-        "usage": 5.6,
-        "reaction": 37.4
+        "usage": 8.5,
+        "reaction": 36.1
+      },
+      "change": "new",
+      "prevRank": 12
+    },
+    {
+      "id": "bigfile",
+      "rank": 13,
+      "total": 41.9,
+      "stars": 4.2,
+      "parts": {
+        "search": null,
+        "usage": 5.7,
+        "reaction": 36.2
       },
       "change": "new",
       "prevRank": 13
     },
     {
       "id": "filestar",
-      "rank": 15,
-      "total": 40.3,
+      "rank": 14,
+      "total": 40.4,
       "stars": 4.2,
       "parts": {
         "search": null,
-        "usage": 2.7,
+        "usage": 2.8,
         "reaction": 37.6
       },
       "change": "new",
-      "prevRank": 16
+      "prevRank": 14
     },
     {
       "id": "todisk",
-      "rank": 16,
+      "rank": 15,
       "total": 37.9,
       "stars": 4.1,
       "parts": {
         "search": null,
-        "usage": 16.7,
-        "reaction": 21.2
+        "usage": 17,
+        "reaction": 20.9
       },
       "change": "new",
       "prevRank": 15
     },
     {
       "id": "filemaru",
-      "rank": 17,
-      "total": 27.7,
+      "rank": 16,
+      "total": 26,
       "stars": 4,
       "parts": {
         "search": null,
-        "usage": 27.7,
+        "usage": 26,
         "reaction": 0
       },
       "change": "new",
-      "prevRank": 17
+      "prevRank": 16
     }
   ]
 }

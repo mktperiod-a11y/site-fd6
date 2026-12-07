@@ -2,93 +2,93 @@
   "vendors": {
     "ondisk": {
       "play": {
-        "installs": 972136,
+        "installs": 975706,
         "minInstalls": 500000,
-        "rating": 4.762,
-        "ratings": 15404,
-        "at": "2026-11-24"
+        "rating": 4.765,
+        "ratings": 15455,
+        "at": "2026-12-07"
       }
     },
     "kdisk": {
       "play": {
-        "installs": 62592,
+        "installs": 65369,
         "minInstalls": 50000,
-        "rating": 4.842,
-        "ratings": 601,
-        "at": "2026-11-24"
+        "rating": 4.89,
+        "ratings": 619,
+        "at": "2026-12-07"
       }
     },
     "filebogo": {
       "play": {
-        "installs": 193709,
+        "installs": 193988,
         "minInstalls": 100000,
-        "rating": 3.523,
-        "ratings": 4035,
-        "at": "2026-11-24"
+        "rating": 3.517,
+        "ratings": 4036,
+        "at": "2026-12-07"
       }
     },
     "yesfile": {
       "play": {
-        "installs": 689649,
+        "installs": 692457,
         "minInstalls": 500000,
-        "rating": 3.881,
-        "ratings": 1611,
-        "at": "2026-11-24"
+        "rating": 3.801,
+        "ratings": 1624,
+        "at": "2026-12-07"
       }
     },
     "wedisk": {},
     "filenori": {
       "play": {
-        "installs": 87303,
+        "installs": 87982,
         "minInstalls": 50000,
-        "rating": 4.287,
-        "ratings": 214,
-        "at": "2026-11-24"
+        "rating": 4.265,
+        "ratings": 215,
+        "at": "2026-12-07"
       }
     },
     "filekuki": {
       "play": {
-        "installs": 60415,
+        "installs": 61549,
         "minInstalls": 50000,
-        "rating": 4.597,
-        "ratings": 1195,
-        "at": "2026-11-24"
+        "rating": 4.55,
+        "ratings": 1209,
+        "at": "2026-12-07"
       }
     },
     "filesun": {
       "play": {
-        "installs": 785741,
+        "installs": 788032,
         "minInstalls": 500000,
-        "rating": 4.712,
-        "ratings": 15121,
-        "at": "2026-11-24"
+        "rating": 4.719,
+        "ratings": 15175,
+        "at": "2026-12-07"
       }
     },
     "filejo": {
       "play": {
-        "installs": 303184,
+        "installs": 304831,
         "minInstalls": 100000,
-        "rating": 4.339,
-        "ratings": 449,
-        "at": "2026-11-24"
+        "rating": 4.313,
+        "ratings": 453,
+        "at": "2026-12-07"
       }
     },
     "filemong": {
       "play": {
-        "installs": 264098,
+        "installs": 264636,
         "minInstalls": 100000,
         "rating": 4.821,
-        "ratings": 5032,
-        "at": "2026-11-24"
+        "ratings": 5037,
+        "at": "2026-12-07"
       }
     },
     "tple": {
       "play": {
-        "installs": 171437,
+        "installs": 172314,
         "minInstalls": 100000,
-        "rating": 4.922,
-        "ratings": 1932,
-        "at": "2026-11-24"
+        "rating": 4.876,
+        "ratings": 1949,
+        "at": "2026-12-07"
       }
     },
     "ggulfile": {
@@ -102,20 +102,20 @@
     },
     "filemaru": {
       "play": {
-        "installs": 225597,
+        "installs": 225819,
         "minInstalls": 100000,
         "rating": 2.44,
-        "ratings": 753,
-        "at": "2026-11-24"
+        "ratings": 752,
+        "at": "2026-12-07"
       }
     },
     "ssadafile": {
       "play": {
-        "installs": 232003,
+        "installs": 232390,
         "minInstalls": 100000,
-        "rating": 4.465,
-        "ratings": 2170,
-        "at": "2026-11-24"
+        "rating": 4.458,
+        "ratings": 2171,
+        "at": "2026-12-07"
       }
     },
     "filecity": {
@@ -129,40 +129,40 @@
     },
     "todisk": {
       "play": {
-        "installs": 72816,
+        "installs": 73220,
         "minInstalls": 50000,
-        "rating": 3.11,
-        "ratings": 220,
-        "at": "2026-11-24"
+        "rating": 3.13,
+        "ratings": 222,
+        "at": "2026-12-07"
       }
     },
     "filestar": {
       "play": {
-        "installs": 16598,
+        "installs": 16755,
         "minInstalls": 10000,
         "rating": 3.783,
         "ratings": 23,
-        "at": "2026-11-24"
+        "at": "2026-12-07"
       }
     },
     "geniefile": {
       "play": {
-        "installs": 7564,
+        "installs": 8270,
         "minInstalls": 5000,
         "rating": 4.91,
-        "ratings": 134,
-        "at": "2026-11-24"
+        "ratings": 143,
+        "at": "2026-12-07"
       }
     },
     "bigfile": {
       "play": {
-        "installs": 59471,
+        "installs": 59761,
         "minInstalls": 50000,
         "rating": 3.878,
         "ratings": 82,
-        "at": "2026-11-24"
+        "at": "2026-12-07"
       }
     }
   },
-  "collectedAt": "2026-11-24"
+  "collectedAt": "2026-12-07"
 }
