@@ -166,5 +166,47 @@
       "todisk": 36.8,
       "filemaru": 27
     }
+  },
+  {
+    "week": "2026-12-W2",
+    "date": "2026-12-07",
+    "order": [
+      "ondisk",
+      "filesun",
+      "filemong",
+      "tple",
+      "kdisk",
+      "filejo",
+      "ssadafile",
+      "yesfile",
+      "filenori",
+      "filekuki",
+      "geniefile",
+      "filebogo",
+      "filecity",
+      "bigfile",
+      "filestar",
+      "todisk",
+      "filemaru"
+    ],
+    "totals": {
+      "ondisk": 97.6,
+      "filesun": 93.7,
+      "filemong": 88.1,
+      "tple": 78.6,
+      "kdisk": 77.7,
+      "filejo": 77.6,
+      "ssadafile": 76.1,
+      "yesfile": 68.2,
+      "filenori": 60,
+      "filekuki": 59.5,
+      "geniefile": 50.7,
+      "filebogo": 47.1,
+      "filecity": 44.1,
+      "bigfile": 41.7,
+      "filestar": 40.5,
+      "todisk": 37.1,
+      "filemaru": 26.8
+    }
   }
 ]
