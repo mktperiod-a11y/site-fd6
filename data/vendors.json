@@ -98,7 +98,7 @@
     ]
   },
   {
-    "id": "tple", "name": "티플", "status": "active",
+    "id": "tple", "name": "티플", "status": "excluded",
     "url": "https://www.tple.co.kr/", "affiliateUrl": null,
     "playId": "kr.co.tple.downapp", "appStoreId": null,
     "color": "#0000f5",
