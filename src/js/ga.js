@@ -43,7 +43,9 @@
       return;
     }
 
-    // Same tab: hold the move until the hit is sent, at most 0.8 seconds.
+    // Same tab: gtag holds events for about five seconds before sending, and its event_callback fires
+    // before that, so a page that moves at once drops the hit. A pagehide signal makes gtag send what it
+    // holds right away; the move waits until that request shows up, at most 0.8 seconds.
     event.preventDefault();
     var href = link.href;
     var moved = false;
@@ -52,9 +54,20 @@
       moved = true;
       window.location.href = href;
     };
-    params.event_callback = move;
-    params.event_timeout = 800;
+    var perf = window.performance;
+    var start = perf && perf.now ? perf.now() : 0;
+    var sent = function () {
+      if (!perf || !perf.getEntriesByType) return false;
+      return perf.getEntriesByType('resource').some(function (e) {
+        return e.startTime >= start && e.name.indexOf('/g/collect') !== -1;
+      });
+    };
     gtag('event', 'go_service', params);
-    window.setTimeout(move, 900);
+    window.dispatchEvent(new Event('pagehide'));
+    var wait = function () {
+      if (sent() || !perf || perf.now() - start >= 800) move();
+      else window.setTimeout(wait, 50);
+    };
+    window.setTimeout(wait, 50);
   });
 })();
