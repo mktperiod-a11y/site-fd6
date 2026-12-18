@@ -12,9 +12,12 @@ const site = readJSON('data/site.json');
 const vendors = readJSON('data/vendors.json');
 const ranking = readJSON('data/ranking.json');
 
-function build(base) {
+function build(base, extra = [], env = {}) {
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
-  execFileSync('node', [path.join(ROOT, 'scripts/compose.mjs'), '--out', out, '--base-url', base], { stdio: 'pipe' });
+  execFileSync('node', [path.join(ROOT, 'scripts/compose.mjs'), '--out', out, '--base-url', base, ...extra], {
+    stdio: 'pipe',
+    env: { ...process.env, ...env },
+  });
   const files = new Map();
   for (const f of listFiles(out, new Set())) files.set(path.relative(out, f).split(path.sep).join('/'), f);
   return { out, files, read: (rel) => fs.readFileSync(path.join(out, rel), 'utf8') };
@@ -146,3 +149,40 @@ test('structured data parses on every indexable page', () => {
 test.after(() => {
   for (const b of [custom, github]) fs.rmSync(b.out, { recursive: true, force: true });
 });
+
+// Built from parts so the repository check does not read it as a real measurement id.
+const TEST_GA = ['G', 'TESTID0001'].join('-');
+
+test('analytics: gtag only in deploy builds, after the title, never on go pages', () => {
+  for (const b of [custom, github]) {
+    for (const f of textFiles(b)) assert.ok(!b.read(f).includes('googletagmanager'), `${f} loads analytics without --analytics`);
+    assert.ok(!b.files.has('assets/ga.js'));
+  }
+  const ga = build('https://example.test/', ['--analytics'], { GA_ID: TEST_GA });
+  const home = ga.read('index.html');
+  const title = home.indexOf('<title>');
+  const tag = home.indexOf(`https://www.googletagmanager.com/gtag/js?id=${TEST_GA}`);
+  assert.ok(title > 0 && tag > title && home.indexOf('assets/ga.js') > title, 'gtag comes after <title>');
+  assert.equal((home.match(/googletagmanager\.com\/gtag\/js/g) ?? []).length, 1, 'one gtag loader');
+  assert.ok(!/GTM-/.test(home), 'no tag manager container');
+  assert.match(home, /script-src\s+'self'\s+https:\/\/\*\.googletagmanager\.com/);
+  assert.match(home, /connect-src\s+https:\/\/\*\.google-analytics\.com/);
+  assert.match(home, /Google 애널리틱스 쿠키/);
+  const script = ga.read('assets/ga.js');
+  assert.ok(script.includes(TEST_GA) && script.includes("'go_service'"));
+  assert.ok(!/transport_type|content_group|send_page_view|page_view/.test(script), 'no extra page views or leaked options');
+  for (const f of [...ga.files.keys()].filter((x) => x.startsWith('go/'))) {
+    assert.ok(!ga.read(f).includes('googletagmanager'), `${f} must not count a page view`);
+  }
+  // Every go button says which service, where, which rank and which kind of link.
+  const top = ranking.items[0];
+  const v = vendors.find((x) => x.id === top.id);
+  assert.match(home, new RegExp(`data-go="${top.id}" data-place="ranking_top3" data-rank="1" data-link="${v.affiliateUrl ? 'affiliate' : 'official'}"`));
+  assert.match(home, /data-place="ranking_list" data-rank="4"/);
+  assert.match(ga.read(`webhard/${top.id}/index.html`), new RegExp(`data-go="${top.id}" data-place="detail_box" data-rank="1"`));
+  assert.match(ga.read(`webhard/${top.id}/index.html`), /data-place="detail_others"/);
+  assert.equal(spawnSync('node', [path.join(ROOT, 'scripts/compose.mjs'), '--out', fs.mkdtempSync(path.join(os.tmpdir(), 'x-')), '--analytics'], {
+    env: { ...process.env, GA_ID: 'not-an-id' },
+  }).status, 1, 'a malformed id stops the build');
+});
+
