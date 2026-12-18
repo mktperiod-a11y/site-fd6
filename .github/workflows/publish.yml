@@ -29,7 +29,9 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
       - name: Build for the published address
-        run: node scripts/compose.mjs --base-url "${{ steps.pages.outputs.base_url }}"
+        env:
+          GA_ID: ${{ vars.GA_ID }}
+        run: node scripts/compose.mjs --base-url "${{ steps.pages.outputs.base_url }}" --analytics
       - name: Stop if the address placeholder survived
         run: |
           if grep -rl "\.invalid/" _site; then
@@ -41,7 +43,8 @@ jobs:
       - name: Privacy check
         env:
           LEAK_GUARD_TERMS: ${{ secrets.LEAK_GUARD_TERMS }}
-        run: python3 .github/scripts/leak_guard.py
+          GA_ID: ${{ vars.GA_ID }}
+        run: python3 .github/scripts/leak_guard.py _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

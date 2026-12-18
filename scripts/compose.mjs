@@ -20,6 +20,8 @@ const option = (name) => {
 const OUT = path.resolve(ROOT, option('--out') ?? '_site');
 const BASE_URL = option('--base-url') ?? process.env.SITE_URL ?? '';
 const DATA_DIR = path.relative(ROOT, path.resolve(ROOT, option('--data') ?? 'data'));
+// Google Analytics only goes into deploy builds (--analytics); tests and local builds stay offline.
+const ANALYTICS = argv.includes('--analytics');
 const readData = (name, fallback) => readJSON(path.join(DATA_DIR, name), fallback);
 const METRIC_KEYS = ['search', 'usage', 'reaction'];
 
@@ -53,6 +55,8 @@ const pub = ranking.items.slice(0, site.publicCount).map((it) => {
 });
 
 const BRAND = site.brand;
+const GA_ID = ANALYTICS ? (process.env.GA_ID || site.gaMeasurementId || '').trim() : '';
+if (ANALYTICS && !/^G-[A-Z0-9]{6,12}$/.test(GA_ID)) fail('--analytics needs a measurement id (GA_ID or site.json gaMeasurementId)');
 const DATE = ranking.date;
 // Totals are stored out of 100; each site shows them on its own scale (10, 100 or 1000 points).
 const SCALE = ranking.scale ?? 100;
@@ -264,29 +268,38 @@ function foldHtml(html) {
 
 /* ---------- shared page chrome ---------- */
 
-function cspContent(extraScript = []) {
-  const scriptSrc = ["'self'", ...extraScript].join(' ');
+// Hosts gtag.js loads from and sends to (Google's published CSP list for GA4).
+const GA_SCRIPT = ['https://*.googletagmanager.com'];
+const GA_SEND = ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'];
+
+function cspContent(extraScript = [], analytics = false) {
+  const scriptSrc = ["'self'", ...extraScript, ...(analytics ? GA_SCRIPT : [])].join(' ');
   return [
     "default-src 'none'",
     `script-src ${scriptSrc}`,
     "style-src 'self'",
-    "img-src 'self'",
+    `img-src ${["'self'", ...(analytics ? GA_SEND : [])].join(' ')}`,
+    analytics ? `connect-src ${GA_SEND.join(' ')}` : null,
     "font-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     "object-src 'none'",
-  ].join('; ');
+  ].filter(Boolean).join('; ');
 }
 
 function head(p) {
   const u = p.u;
   const robots = p.robots ?? 'index,follow,max-image-preview:large';
+  const ga = Boolean(GA_ID) && p.analytics !== false;
   const lines = [
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<meta http-equiv="Content-Security-Policy" content="${cspContent(p.scriptHashes)}">`,
+    `<meta http-equiv="Content-Security-Policy" content="${cspContent(p.scriptHashes, ga)}">`,
     `<meta name="referrer" content="${p.referrer ?? 'strict-origin-when-cross-origin'}">`,
     `<title>${esc(p.title)}</title>`,
+    // After <title>, so page_view carries the page title.
+    ga ? `<script src="${u(`assets/ga.js?v=${ASSET_V.ga}`)}"></script>` : null,
+    ga ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>` : null,
     p.description ? `<meta name="description" content="${esc(p.description)}">` : null,
     `<meta name="robots" content="${robots}">`,
     p.canonical !== undefined ? `<link rel="canonical" href="${abs(p.canonical)}">` : null,
@@ -348,6 +361,8 @@ function header(u, current, textOnly) {
   ]);
 }
 
+const GA_NOTE = '방문 통계를 위해 Google 애널리틱스 쿠키를 사용해요. 브라우저 설정에서 쿠키 저장을 거부할 수 있어요.';
+
 function footer(u) {
   return block([
     '<footer class="foot">',
@@ -355,6 +370,7 @@ function footer(u) {
     `    <p class="foot-brand">${esc(BRAND)}</p>`,
     '    <p>웹하드 서비스를 매주 같은 기준으로 다시 줄 세우는 주간 차트예요.</p>',
     '    <p class="fine">가입·결제·이용 문의는 각 서비스의 공식 고객센터로 해 주세요. 순위와 혜택 정보는 참고용이에요.</p>',
+    GA_ID ? `    <p class="fine">${GA_NOTE}</p>` : null,
     '    <nav aria-label="바닥글 메뉴">',
     '      <ul>',
     `        <li><a href="${u('')}">이번 주 순위</a></li>`,
@@ -454,10 +470,13 @@ function perksList(v, full = false) {
   return block([`<ul class="perks" aria-label="${esc(v.name)} 혜택">`, ...items.map((i) => `  ${i}`), '</ul>']);
 }
 
-function goButton(v, u) {
+// data-* attributes feed the go_service event (service, placement, rank, link_type).
+function goButton(v, u, place, rank) {
   const rel = v.affiliateUrl ? 'sponsored nofollow' : 'nofollow';
+  const track = `data-go="${v.id}" data-place="${place}" data-rank="${rank}" data-link="${v.affiliateUrl ? 'affiliate' : 'official'}"`;
   return block([
-    `<a class="go-btn" href="${u(`go/${v.id}/`)}" rel="${rel}">`,
+    `<a class="go-btn" href="${u(`go/${v.id}/`)}" rel="${rel}"`,
+    `  ${track}>`,
     `  <span class="sr">${esc(v.name)} </span><span class="go-long">사이트 </span>바로가기`,
     '  <svg class="go-arrow" viewBox="0 0 12 12" aria-hidden="true" focusable="false">',
     '    <path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.8"/>',
@@ -466,7 +485,7 @@ function goButton(v, u) {
   ]);
 }
 
-function entry(it, u, { eager = false, level = 'h3' } = {}) {
+function entry(it, u, { eager = false, level = 'h3', place = 'ranking_list' } = {}) {
   const v = it.v;
   return block([
     `<li class="entry vc-${v.id}${it.rank <= 3 ? ' is-podium' : ''}${it.rank === 1 ? ' is-first' : ''}${chars(v.name) > 6 ? ' has-long-name' : ''}" id="rank-${v.id}">`,
@@ -486,7 +505,7 @@ function entry(it, u, { eager = false, level = 'h3' } = {}) {
     '  <div class="entry-bar">',
     indent(scorebar(it.total), 4),
     '  </div>',
-    indent(goButton(v, u), 2),
+    indent(goButton(v, u, place, it.rank), 2),
     '</li>',
   ]);
 }
@@ -665,7 +684,7 @@ function pageIndex() {
     '      </p>',
     '    </div>',
     '    <ol class="chart podium">',
-    ...pub.slice(0, 3).map((it) => indent(entry(it, u, { eager: true }), 6)),
+    ...pub.slice(0, 3).map((it) => indent(entry(it, u, { eager: true, place: 'ranking_top3' }), 6)),
     '    </ol>',
     '    <ol class="chart rest" start="4">',
     ...pub.slice(3).map((it) => indent(entry(it, u), 6)),
@@ -853,7 +872,7 @@ function pageVendor(it) {
     '        </span>',
     '      </p>',
     '    </div>',
-    indent(goButton(v, u), 4),
+    indent(goButton(v, u, 'detail_box', it.rank), 4),
     indent(perksList(v, true), 4),
     '  </section>',
     `  <div class="split vc-${v.id}">`,
@@ -909,7 +928,7 @@ function pageVendor(it) {
     '      <p>이번 주 순위표에서 골랐어요</p>',
     '    </div>',
     '    <ol class="chart rest">',
-    ...others.map((o) => indent(entry(o, u), 6)),
+    ...others.map((o) => indent(entry(o, u, { place: 'detail_others' }), 6)),
     '    </ol>',
     '  </section>',
     `  <p class="notice">${CAVEAT} 자세한 내용은 <a href="${u('criteria/')}">순위 기준</a>에서 볼 수 있어요.` +
@@ -1045,6 +1064,7 @@ function pageGo(it) {
       title: `${josa(v.name, '으로/로')} 이동하는 중 | ${BRAND}`,
       robots: 'noindex,nofollow',
       referrer: 'no-referrer',
+      analytics: false,
       scriptHashes: [`'sha256-${digestB64}'`],
       main,
       tail: `    <script>${script}</script>`,
@@ -1135,6 +1155,11 @@ function prepareAssets() {
   assetFiles.set('assets/site.css', css);
   assetFiles.set('assets/nojs.css', nojs);
   assetFiles.set('assets/site.js', js);
+  if (GA_ID) {
+    const ga = stripJsComments(fs.readFileSync(path.join(ROOT, 'src/js/ga.js'), 'utf8')).replace('__GA_ID__', GA_ID);
+    assetFiles.set('assets/ga.js', ga);
+    ASSET_V.ga = hash(ga);
+  }
   ASSET_V.css = hash(css);
   ASSET_V.nojs = hash(nojs);
   ASSET_V.js = hash(js);

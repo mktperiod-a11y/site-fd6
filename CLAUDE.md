@@ -6,10 +6,15 @@
 
 ## 기술
 - Node.js ESM, 내장 모듈만: `scripts/compose.mjs`(빌드), `gather.mjs`(지표 수집), `standings.mjs`(순위 계산).
-- 이미지: Sharp는 `scripts/imagery.mjs`에서만. 사이트는 외부 이미지·글꼴·스크립트를 불러오지 않는다.
+- 이미지: Sharp는 `scripts/imagery.mjs`에서만. 사이트는 외부 이미지·글꼴·스크립트를 불러오지 않는다(예외: 아래 GA gtag).
+- GA: gtag 직접 하나만(GTM 스니펫 금지). 측정 ID는 `site.json#gaMeasurementId`, 저장소 변수 `GA_ID`가 있으면 그 값이 먼저.
+  배포 빌드(`--analytics`)에만 `<title>` 뒤에 `assets/ga.js`와 gtag.js를 넣고 CSP에 GA 주소를 더한다. `/go/` 페이지는 넣지 않는다.
+  전환 이벤트 `go_service`(service·placement·rank·link_type), 바로가기의 `data-go`·`data-place`·`data-rank`·`data-link`에서 읽는다.
+  placement: `ranking_top3`(1~3위 카드), `ranking_list`(4~10위), `detail_box`(상세 주 버튼), `detail_others`(상세 아래 다른 업체).
+  같은 탭 이동은 `event_callback`을 최대 0.8초 기다린다. content_group은 쓰지 않는다. 바닥글에 GA 쿠키 안내.
 - 공유 이미지(`og.png`, `touch-icon.png`): `node scripts/imagery.mjs brand`(Pretendard를 fontTools로 풀어 씀). 기본 github 주소에서도 `og:url`·`og:image`만 전체 주소로 쓴다.
 - 배포: GitHub Actions → Pages(Source = GitHub Actions). 워크플로 `verify`(push·PR), `publish`(main·수동·주간 호출), `refresh`(주간), `images`(수동).
-- 테스트: `node --test`, Playwright 렌더 검사(`tests/render.mjs`, `tests/ui-audit.mjs`), 저장소 검사(`.github/scripts/leak_guard.py`).
+- 테스트: `node --test`, Playwright 렌더 검사(`tests/render.mjs`, `tests/ui-audit.mjs`), 저장소 검사(`.github/scripts/leak_guard.py`). 렌더 검사는 GA를 가짜 gtag로 바꿔 page_view 1회·go_service 값·CSP를 본다.
 
 ## 폴더·데이터
 ```text

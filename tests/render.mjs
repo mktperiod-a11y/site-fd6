@@ -235,10 +235,109 @@ async function run(mode) {
   console.log(`${mode}: checked ${targets.length} pages at ${WIDTHS.length} widths and ${links.size} links`);
 }
 
+// Analytics build: gtag.js is replaced by a stub that reports every gtag() call, so the check needs no network.
+// One page view per load, none from a same-page anchor, and go_service with the right values before the page moves.
+const GA_STUB = `(function () {
+  var dl = (window.dataLayer = window.dataLayer || []);
+  var report = function (args) {
+    var a = Array.prototype.slice.call(args);
+    var opts = a[2] || {};
+    var params = {};
+    Object.keys(opts).forEach(function (k) { if (typeof opts[k] !== 'function') params[k] = opts[k]; });
+    window.__ga({ cmd: a[0], name: String(a[1]), params: params });
+    if (typeof opts.event_callback === 'function') setTimeout(opts.event_callback, 50);
+  };
+  dl.forEach(report);
+  var push = dl.push;
+  dl.push = function (args) { report(args); return push.apply(dl, arguments); };
+})();`;
+
+async function runAnalytics() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'render-ga-'));
+  const server = await serve(tmp, '/');
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const gaId = ['G', 'TESTID0001'].join('-');
+  execFileSync('node', [path.join(ROOT, 'scripts/compose.mjs'), '--out', tmp, '--base-url', `${origin}/`, '--analytics'], {
+    stdio: 'pipe',
+    env: { ...process.env, GA_ID: gaId },
+  });
+  const ranking = readJSON('data/ranking.json');
+  const vendors = new Map(readJSON('data/vendors.json').map((v) => [v.id, v]));
+  const top = ranking.items[0];
+
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const calls = [];
+  await ctx.exposeBinding('__ga', (_, call) => calls.push(call));
+  let loaders = 0;
+  await ctx.route('**/*', (route) => {
+    const u = route.request().url();
+    if (u.startsWith(origin)) return route.continue();
+    if (u.startsWith('https://www.googletagmanager.com/gtag/js')) {
+      loaders++;
+      return route.fulfill({ status: 200, contentType: 'text/javascript', body: GA_STUB });
+    }
+    return route.abort();
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP ${e.violatedDirective} ${e.blockedURI}`));
+  });
+
+  const pageViews = () => calls.filter((c) => (c.cmd === 'config' && c.params.send_page_view !== false) || (c.cmd === 'event' && c.name === 'page_view')).length;
+  await page.goto(`${origin}/`);
+  await page.waitForTimeout(400);
+  if (loaders !== 1) note(`analytics: gtag.js loaded ${loaders} times`);
+  if (pageViews() !== 1) note(`analytics: home sent ${pageViews()} page views, expected 1`);
+  if (!calls.some((c) => c.cmd === 'config' && c.name === gaId)) note('analytics: config does not use the measurement id');
+  await page.evaluate(() => { location.hash = 'faq'; });
+  await page.waitForTimeout(300);
+  if (pageViews() !== 1) note('analytics: a same-page anchor sent another page view');
+  if (errors.length) note(`analytics: console or CSP errors on home: ${errors.join(' | ')}`);
+
+  const expect = (label, got, want) => {
+    if (!got) return note(`analytics: ${label} sent no go_service`);
+    for (const [k, v] of Object.entries(want)) {
+      if (got.params[k] !== v) note(`analytics: ${label} ${k}=${got.params[k]}, expected ${v}`);
+    }
+    const extra = Object.keys(got.params).filter((k) => !['service', 'placement', 'rank', 'link_type', 'event_timeout'].includes(k));
+    if (extra.length) note(`analytics: ${label} sends unexpected parameters ${extra.join(', ')}`);
+  };
+  const linkType = (id) => (vendors.get(id).affiliateUrl ? 'affiliate' : 'official');
+  const lastGo = () => [...calls].reverse().find((c) => c.cmd === 'event' && c.name === 'go_service');
+
+  await page.locator(`.entry .go-btn[data-go="${top.id}"]`).first().click();
+  await page.waitForURL(`**/go/${top.id}/`, { timeout: 3000 }).catch(() => note('analytics: the go button did not move to the go page'));
+  expect('home top card', lastGo(), { service: top.id, placement: 'ranking_top3', rank: 1, link_type: linkType(top.id) });
+
+  const fourth = ranking.items[3];
+  await page.goto(`${origin}/`);
+  calls.length = 0;
+  await page.locator(`.entry .go-btn[data-go="${fourth.id}"]`).click();
+  await page.waitForURL(`**/go/${fourth.id}/`, { timeout: 3000 }).catch(() => note('analytics: the list button did not move'));
+  expect('home list row', lastGo(), { service: fourth.id, placement: 'ranking_list', rank: 4, link_type: linkType(fourth.id) });
+
+  await page.goto(`${origin}/webhard/${top.id}/`);
+  calls.length = 0;
+  await page.locator('.profile .go-btn, section .go-btn').first().click();
+  await page.waitForURL(`**/go/${top.id}/`, { timeout: 3000 }).catch(() => note('analytics: the detail button did not move'));
+  expect('detail page', lastGo(), { service: top.id, placement: 'detail_box', rank: 1, link_type: linkType(top.id) });
+  if (pageViews() !== 0) note('analytics: the go page sent a page view');
+
+  await browser.close();
+  server.close();
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log('analytics: checked page views and go_service on home and a detail page');
+}
+
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 await run('custom');
 await run('default');
 await run('edge');
+await runAnalytics();
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

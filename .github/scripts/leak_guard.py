@@ -5,6 +5,7 @@ Checks
   * forbidden strings from the LEAK_GUARD_TERMS secret (one per line or comma separated)
   * the GitHub account and repository name, read at run time (GITHUB_REPOSITORY or the origin remote)
   * e-mail addresses, phone numbers, business registration numbers, verification and analytics tokens
+    (the site's own measurement id in data/site.json, and the gtag hosts it needs, are allowed)
   * image metadata (EXIF, XMP, IPTC, PNG text/time chunks, GIF comments, SVG metadata and editor traces),
     including base64 images embedded in HTML, CSS and SVG
   * a CNAME file
@@ -13,6 +14,7 @@ Checks
 Optional argument: extra directories to scan in addition to tracked files (for example a build output).
 """
 import base64
+import json
 import os
 import re
 import subprocess
@@ -67,14 +69,31 @@ PATTERNS = [
 ALLOWED_EMAIL = re.compile(r"@users\.noreply\.github\.com$|^noreply@github\.com$")
 
 
+def site_measurement_ids():
+    """This site's own Google Analytics id (data/site.json gaMeasurementId or the GA_ID variable)."""
+    ids = {os.environ.get("GA_ID", "").strip()}
+    try:
+        site = json.loads((ROOT / "data" / "site.json").read_text(encoding="utf-8"))
+        ids.add(str(site.get("gaMeasurementId", "")).strip())
+    except (OSError, ValueError):
+        pass
+    return {i for i in ids if i}
+
+
 def check_text(rel, text):
     lower = text.lower()
     for term in identity_terms():
         if term.lower() in lower:
             problems.append(f"{rel}: contains an identifying name")
+    own_ga = site_measurement_ids()
     for label, pat in PATTERNS:
         for m in pat.finditer(text):
             if label == "e-mail address" and ALLOWED_EMAIL.search(m.group(0)):
+                continue
+            # The site's own measurement id and the gtag hosts it needs are expected; any other id is not.
+            if label == "analytics or ad id" and m.group(0) in own_ga:
+                continue
+            if label == "analytics script" and own_ga and m.group(0).lower() != "pagead2.googlesyndication":
                 continue
             line = text.count("\n", 0, m.start()) + 1
             problems.append(f"{rel}:{line}: {label}")
